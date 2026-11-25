@@ -1,9 +1,10 @@
 """
 Notification service for LandPPT.
 
-Delivers a single event through two channels:
+Delivers a single event through three channels:
   * in-app  - a row in the `notifications` table, surfaced by the nav bell
   * email   - an HTML mail through the configured provider (SMTP or Resend)
+  * webhook - a JSON POST to a user-supplied URL (企业微信机器人等)
 
 Every entry point is best-effort: a delivery failure is logged and reported in the
 return value but never propagates, because notifications are always the last step
@@ -16,7 +17,7 @@ import html
 import logging
 import time
 import uuid
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -173,6 +174,62 @@ def render_email_html(
     """
 
 
+async def send_webhook(
+    url: str,
+    *,
+    title: str,
+    body: Optional[str] = None,
+    level: str = "info",
+    project_id: Optional[str] = None,
+    link_url: Optional[str] = None,
+) -> Tuple[bool, Optional[str]]:
+    """Send a notification to an external webhook (企业微信机器人格式).
+
+    Payload follows the 企业微信 markdown message format:
+        {"msgtype": "markdown", "markdown": {"content": "..."}}
+
+    Returns (success, message). Never raises.
+    """
+    if not url or not url.strip():
+        return False, "Webhook URL 为空"
+
+    url = url.strip()
+    if not url.startswith(("http://", "https://")):
+        return False, "Webhook URL 协议无效，需以 http:// 或 https:// 开头"
+
+    # Build a 企业微信 markdown compatible message body
+    _LEVEL_EMOJI = {"info": "ℹ️", "success": "✅", "warning": "⚠️", "error": "❌"}
+    emoji = _LEVEL_EMOJI.get(_normalize_level(level), "ℹ️")
+    lines = [f"{emoji} **LandPPT**\n> {title}"]
+    if body:
+        lines.append(body)
+    if link_url:
+        lines.append(f"[查看详情]({link_url})")
+    content = "\n".join(lines)
+
+    payload = {
+        "msgtype": "markdown",
+        "markdown": {"content": content},
+    }
+
+    try:
+        import httpx
+
+        async with httpx.AsyncClient(timeout=10) as client:
+            resp = await client.post(url, json=payload)
+        # 企业微信机器人返回 {"errcode":0,"errmsg":"ok"} 表示成功
+        try:
+            data = resp.json()
+        except Exception:  # noqa: BLE001
+            data = {}
+        if resp.status_code == 200 and data.get("errcode", 0) == 0:
+            return True, "Webhook 发送成功"
+        return False, f"Webhook 响应异常: HTTP {resp.status_code} {data.get('errmsg', resp.text[:200])}"
+    except Exception as exc:  # noqa: BLE001
+        logger.error("Failed to send webhook to %s: %s", url, exc)
+        return False, f"Webhook 发送失败: {exc}"
+
+
 async def notify_user(
     *,
     user_id: int,
@@ -189,16 +246,20 @@ async def notify_user(
     email_detail_rows: Optional[List[tuple]] = None,
     email_action_url: Optional[str] = None,
     email_action_text: str = "打开项目",
+    webhook_url: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Deliver one event over the requested channels.
 
     Returns {"in_app": bool, "email": bool, "email_message": str|None,
+             "webhook": bool, "webhook_message": str|None,
              "notification_id": str|None}. Never raises.
     """
     outcome: Dict[str, Any] = {
         "in_app": False,
         "email": False,
         "email_message": None,
+        "webhook": False,
+        "webhook_message": None,
         "notification_id": None,
     }
 
@@ -241,5 +302,36 @@ async def notify_user(
         except Exception as exc:  # noqa: BLE001
             logger.error("Failed to send notification email to user %s: %s", user_id, exc)
             outcome["email_message"] = str(exc)
+
+    if webhook_url:
+        try:
+            # Webhook messages require an absolute URL for clickable links
+            resolved_link = email_action_url  # already absolute when provided by caller
+            if not resolved_link and project_id:
+                try:
+                    from .url_service import build_absolute_url
+                    resolved_link = build_absolute_url(f"/projects/{project_id}/todo")
+                except Exception:  # noqa: BLE001
+                    resolved_link = None
+            elif resolved_link and not resolved_link.startswith(("http://", "https://")):
+                # link_url may be relative; convert to absolute for webhook
+                try:
+                    from .url_service import build_absolute_url
+                    resolved_link = build_absolute_url(resolved_link)
+                except Exception:  # noqa: BLE001
+                    resolved_link = None
+            success, message = await send_webhook(
+                webhook_url,
+                title=title,
+                body=body,
+                level=level,
+                project_id=project_id,
+                link_url=resolved_link,
+            )
+            outcome["webhook"] = success
+            outcome["webhook_message"] = message
+        except Exception as exc:  # noqa: BLE001
+            logger.error("Failed to send webhook for user %s: %s", user_id, exc)
+            outcome["webhook_message"] = str(exc)
 
     return outcome

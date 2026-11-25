@@ -1,4 +1,4 @@
-﻿"""
+"""
 Requirement confirmation routes for outline workflows.
 """
 
@@ -110,6 +110,7 @@ async def confirm_project_requirements(
     stop_at_stage: str = Form("ppt"),
     unattended_notify_in_app: bool = Form(True),
     unattended_notify_email: bool = Form(False),
+    unattended_notify_url: str = Form(""),
     unattended_template_mode: str = Form("auto"),
     unattended_template_id: str = Form(""),
     user: User = Depends(get_current_user_required)
@@ -264,6 +265,7 @@ async def confirm_project_requirements(
                 stop_at_stage=stop_at_stage,
                 notify_in_app=unattended_notify_in_app,
                 notify_email=unattended_notify_email,
+                notify_url=unattended_notify_url,
                 template_mode=unattended_template_mode,
                 template_id=unattended_template_id,
             ),

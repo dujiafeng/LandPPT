@@ -14,7 +14,7 @@ const TemplatePackages = lazy(() => import('../pages/template-packages'));
 const audienceOptions = ['企业管理层', '技术团队', '销售团队', '学生群体', '学术研究者', '投资人', '客户群体', '培训学员', '项目团队', '行业专家', '普通大众', '自定义'];
 const choices = (pairs: string[][]) => pairs.map(([value, label]) => ({ value, label }));
 const stages = choices([['outline', '生成大纲'], ['template', '选择模板'], ['ppt', '生成 PPT'], ['speech_script', '生成演讲稿'], ['narration_audio', '生成配音'], ['video', '导出讲解视频']]);
-const defaults = { topic: '', requirements: '', scenario: 'general', audience_type: '普通大众', custom_audience: '', page_count_mode: 'ai_decide', min_pages: 8, max_pages: 15, ppt_style: 'general', custom_style_prompt: '', language: 'zh', render_mode: 'html', generation_mode: 'freeform', package_version_id: '', network_mode: false, include_transition_pages: false, include_page_numbers: true, file_processing_mode: 'markitdown', content_analysis_depth: 'fast', content_urls: '', unattended_mode: false, unattended_template_mode: 'auto', unattended_template_id: '', stop_at_stage: 'ppt', unattended_notify_in_app: true, unattended_notify_email: false };
+const defaults = { topic: '', requirements: '', scenario: 'general', audience_type: '普通大众', custom_audience: '', page_count_mode: 'ai_decide', min_pages: 8, max_pages: 15, ppt_style: 'general', custom_style_prompt: '', language: 'zh', render_mode: 'html', generation_mode: 'freeform', package_version_id: '', network_mode: false, include_transition_pages: false, include_page_numbers: true, file_processing_mode: 'markitdown', content_analysis_depth: 'fast', content_urls: '', unattended_mode: false, unattended_template_mode: 'auto', unattended_template_id: '', stop_at_stage: 'ppt', unattended_notify_in_app: true, unattended_notify_email: false, unattended_notify_webhook: false, unattended_notify_url: '' };
 const urls = (value: string) => String(value || '').split(/[\n,;\t ]+/).map(item => item.trim()).filter(Boolean).slice(0, 50);
 function projectURL(value: unknown) {
   if (typeof value !== 'string' || !value) return '';
@@ -81,7 +81,7 @@ function ComposerForm({ data, compact }: { data: ApiData; compact: boolean }) {
     if (min > max) [min, max] = [max, min];
     form.setFieldsValue({ min_pages: min, max_pages: max });
     remember();
-    Object.assign(input, { min_pages: min, max_pages: max, content_source: source, render_mode: fast ? 'svg' : input.render_mode, package_version_id: fast ? input.package_version_id : '0', unattended_mode: !!data.user?.is_admin && !!input.unattended_mode, unattended_template_id: input.unattended_template_mode === 'global' ? input.unattended_template_id : '' });
+    Object.assign(input, { min_pages: min, max_pages: max, content_source: source, render_mode: fast ? 'svg' : input.render_mode, package_version_id: fast ? input.package_version_id : '0', unattended_mode: !!data.user?.is_admin && !!input.unattended_mode, unattended_template_id: input.unattended_template_mode === 'global' ? input.unattended_template_id : '', unattended_notify_url: input.unattended_notify_webhook ? input.unattended_notify_url : '' });
     const body = new FormData();
     for (const key of Object.keys(defaults).filter(key => key !== 'content_urls')) {
       const value = input[key]; body.append(key, typeof value === 'boolean' ? String(value) : String(value ?? '').trim());
@@ -169,7 +169,8 @@ function ComposerForm({ data, compact }: { data: ApiData; compact: boolean }) {
           {select('unattended_template_mode', '无人值守模板', choices([['auto', '使用我的默认模板'], ['global', '指定已有模板'], ['free', '自由模板（AI 按大纲生成）']]))}
           {values.unattended_template_mode === 'global' && <Form.Item name="unattended_template_id" label="选择模板"><Select aria-label="选择模板" placeholder="暂无可用模板" options={(data.templateOptions || []).map((item: ApiData) => ({ value: String(item.id), label: item.name + (item.is_default ? '（默认）' : '') }))} /></Form.Item>}
         </div>
-        <div className="create-option-row">{check('unattended_notify_in_app', '系统通知')}{check('unattended_notify_email', '邮件通知')}</div>
+        <div className="create-option-row">{check('unattended_notify_in_app', '系统通知')}{check('unattended_notify_email', '邮件通知')}{check('unattended_notify_webhook', 'Webhook 通知')}</div>
+        {values.unattended_notify_webhook && <Form.Item name="unattended_notify_url" label="Webhook 地址" extra="支持企业微信机器人等，任务完成后发送 Markdown 格式消息"><Input aria-label="Webhook 地址" placeholder="https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=..." /></Form.Item>}
       </div>}
     </div>
   </div>;

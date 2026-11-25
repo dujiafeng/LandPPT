@@ -47,6 +47,7 @@ class UnattendedStartRequest(BaseModel):
     embed_subtitles: Optional[bool] = None
     notify_in_app: Optional[bool] = None
     notify_email: Optional[bool] = None
+    notify_url: Optional[str] = None
 
 
 @router.get("/api/unattended/stages")

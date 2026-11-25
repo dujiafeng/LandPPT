@@ -226,6 +226,7 @@ async def maybe_start_unattended_run(
                 "stop_after": settings.get("stop_after"),
                 "notify_in_app": settings.get("notify_in_app"),
                 "notify_email": settings.get("notify_email"),
+                "notify_url": settings.get("notify_url"),
                 "template_mode": settings.get("template_mode"),
                 "template_id": settings.get("template_id"),
             },
@@ -268,6 +269,7 @@ def build_unattended_requirements(
     stop_at_stage: Optional[str],
     notify_in_app: bool,
     notify_email: bool,
+    notify_url: Optional[str] = None,
     template_mode: Optional[str] = None,
     template_id: Optional[str] = None,
 ) -> Dict[str, Any]:
@@ -285,6 +287,7 @@ def build_unattended_requirements(
         "stop_after": normalize_stop_after(stop_at_stage),
         "notify_in_app": bool(notify_in_app),
         "notify_email": bool(notify_email),
+        "notify_url": (str(notify_url or "").strip() or None),
         "template_mode": mode,
         "template_id": resolved_id if mode == "global" else None,
     }

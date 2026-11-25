@@ -135,6 +135,7 @@ def build_config(raw: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
         "embed_subtitles": _flag("embed_subtitles", True),
         "notify_in_app": _flag("notify_in_app", True),
         "notify_email": _flag("notify_email", False),
+        "notify_url": (str(raw.get("notify_url") or "").strip() or None),
     }
 
 
@@ -142,6 +143,7 @@ CONFIG_KEY_DEFAULTS = {
     "unattended_default_stop_stage": DEFAULT_STOP_AFTER,
     "unattended_notify_in_app": True,
     "unattended_notify_email": False,
+    "unattended_notify_url": "",
     "unattended_tts_provider": "edge_tts",
     "unattended_video_fps": 30,
     "unattended_video_render_mode": "live",
@@ -168,6 +170,7 @@ async def load_config_defaults(user_id: Optional[int]) -> Dict[str, Any]:
         "stop_after": normalize_stop_after(str(resolved["unattended_default_stop_stage"])),
         "notify_in_app": resolved["unattended_notify_in_app"],
         "notify_email": resolved["unattended_notify_email"],
+        "notify_url": str(resolved.get("unattended_notify_url") or "").strip() or None,
         "tts_provider": str(resolved["unattended_tts_provider"]),
         "fps": resolved["unattended_video_fps"],
         "render_mode": str(resolved["unattended_video_render_mode"]),
@@ -1164,4 +1167,5 @@ async def send_completion_notification(
         email_subject=f"LandPPT · {title}",
         email_detail_rows=detail_rows,
         email_action_url=_project_link(str(project_id)) if project_id else None,
+        webhook_url=config.get("notify_url") or None,
     )

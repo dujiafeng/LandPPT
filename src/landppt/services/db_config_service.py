@@ -148,6 +148,7 @@ class DatabaseConfigService:
             "unattended_default_stop_stage": {"type": "select", "category": "generation_params", "default": "ppt"},
             "unattended_notify_in_app": {"type": "boolean", "category": "generation_params", "default": "true"},
             "unattended_notify_email": {"type": "boolean", "category": "generation_params", "default": "false"},
+            "unattended_notify_url": {"type": "text", "category": "generation_params", "default": ""},
             "unattended_tts_provider": {"type": "select", "category": "generation_params", "default": "edge_tts"},
             "unattended_video_fps": {"type": "number", "category": "generation_params", "default": "30"},
             "unattended_video_render_mode": {"type": "select", "category": "generation_params", "default": "live"},

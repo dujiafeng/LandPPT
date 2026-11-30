@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="color-scheme" content="dark light">
     <!-- Bootstrap first: its reboot must not override the shared design tokens and app shell. -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="/static/vendor/bootstrap/5.1.3/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/shared/design-tokens.css?v=20261023">
     <script src="/static/js/shared/theme-init.js?v=20261025"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -13,18 +13,18 @@
     <link rel="stylesheet" href="/static/antd/app.css?v=20261101-creation-assistant">
     <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg">
     <link rel="alternate icon" href="/favicon.ico">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="/static/vendor/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/shared/notify.css?v=20261023-workspace">
     <link rel="stylesheet" href="/static/css/shared/notification_center.css?v=20261023-workspace">
     <link rel="stylesheet" href="/static/css/shared/site_notice.css?v=20261023-workspace">
     <script defer src="/static/js/shared/notify.js?v=20260726"></script>
     <!-- CodeMirror CSS -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/monokai.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/material.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/dracula.min.css">
+    <link rel="stylesheet" href="/static/vendor/codemirror/5.65.2/codemirror.min.css">
+    <link rel="stylesheet" href="/static/vendor/codemirror/5.65.2/theme/monokai.min.css">
+    <link rel="stylesheet" href="/static/vendor/codemirror/5.65.2/theme/material.min.css">
+    <link rel="stylesheet" href="/static/vendor/codemirror/5.65.2/theme/dracula.min.css">
     <!-- CodeMirror Search Dialog CSS -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/dialog/dialog.min.css">
+    <link rel="stylesheet" href="/static/vendor/codemirror/5.65.2/addon/dialog/dialog.min.css">
     <link rel="stylesheet" href="/static/css/pages/project/slides_editor/projectSlidesEditor.css?v=20261024-thumb-scope">
     <link rel="stylesheet" href="/static/css/pages/project/slides_editor/projectSlidesEditor.aiSidebar.css?v=20261023-workspace">
     <link rel="stylesheet" href="/static/css/pages/project/slides_editor/projectSlidesEditor.nativeChat.css?v=20261023-workspace">
@@ -581,7 +581,7 @@
         'exportTitle': (project.title if project and project.title else 'presentation'),
         'renderMode': (project.project_metadata.get('render_mode', 'html') if project and project.project_metadata else 'html'),
     } | tojson | safe }}</script>
-    <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script defer src="/static/vendor/bootstrap/5.1.3/js/bootstrap.bundle.min.js"></script>
     <script defer src="/static/js/dom-to-pptx.bundle.js?v=20260911-svg-native-v1"></script>
     <script defer src="/static/js/pages/project/slides_editor/projectEditorShareExport.js?v=20261013-editor-share"></script>
     <script defer src="/static/js/pages/project/slides_editor/projectSlidesEditor.core.js?v=20261024-preview-nav"></script>
@@ -605,21 +605,21 @@
     <script defer src="/static/js/pages/project/slides_editor/projectSlidesEditor.imageSelection.js?v=20260402-split"></script>
 
     <!-- CodeMirror JavaScript -->
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/xml/xml.min.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/javascript/javascript.min.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/css/css.min.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/htmlmixed/htmlmixed.min.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/edit/closetag.min.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/edit/closebrackets.min.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/edit/matchtags.min.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/fold/foldcode.min.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/fold/foldgutter.min.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/fold/xml-fold.min.js"></script>
+    <script defer src="/static/vendor/codemirror/5.65.2/codemirror.min.js"></script>
+    <script defer src="/static/vendor/codemirror/5.65.2/mode/xml/xml.min.js"></script>
+    <script defer src="/static/vendor/codemirror/5.65.2/mode/javascript/javascript.min.js"></script>
+    <script defer src="/static/vendor/codemirror/5.65.2/mode/css/css.min.js"></script>
+    <script defer src="/static/vendor/codemirror/5.65.2/mode/htmlmixed/htmlmixed.min.js"></script>
+    <script defer src="/static/vendor/codemirror/5.65.2/addon/edit/closetag.min.js"></script>
+    <script defer src="/static/vendor/codemirror/5.65.2/addon/edit/closebrackets.min.js"></script>
+    <script defer src="/static/vendor/codemirror/5.65.2/addon/edit/matchtags.min.js"></script>
+    <script defer src="/static/vendor/codemirror/5.65.2/addon/fold/foldcode.min.js"></script>
+    <script defer src="/static/vendor/codemirror/5.65.2/addon/fold/foldgutter.min.js"></script>
+    <script defer src="/static/vendor/codemirror/5.65.2/addon/fold/xml-fold.min.js"></script>
     <!-- CodeMirror Search功能 -->
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/dialog/dialog.min.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/search/searchcursor.min.js"></script>
-    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/addon/search/search.min.js"></script>
+    <script defer src="/static/vendor/codemirror/5.65.2/addon/dialog/dialog.min.js"></script>
+    <script defer src="/static/vendor/codemirror/5.65.2/addon/search/searchcursor.min.js"></script>
+    <script defer src="/static/vendor/codemirror/5.65.2/addon/search/search.min.js"></script>
 
     <script defer src="/static/js/pages/project/slides_editor/projectSlidesEditor.tools.js?v=20261024-vision-capture"></script>
     <script defer src="/static/js/pages/project/slides_editor/projectSlidesEditor.imageLibrary.js?v=20260402-split"></script>

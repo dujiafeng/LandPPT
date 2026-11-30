@@ -280,7 +280,7 @@ function prepareHtmlForPreview(html) {
 
     prepared = prepared.replace(
         /<script\s+src="https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/d3\/[\d\.]+\/d3\.min\.js"[^>]*><\/script>/gi,
-        '<' + 'script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></' + 'script>'
+        '<' + 'script src="/static/vendor/d3/7.9.0/d3.min.js"></' + 'script>'
     );
 
     return prepared;

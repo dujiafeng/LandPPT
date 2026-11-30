@@ -57,6 +57,18 @@ def _resolve_database_urls(database_url: str) -> tuple[str, str, dict, dict, int
             40,
         )
 
+    if database_url.startswith(("opengauss://", "opengauss+psycopg2://")):
+        sync_url = database_url if "+" in database_url.split("://")[0] else database_url.replace("opengauss://", "opengauss+psycopg2://")
+        async_url = database_url.split("://")[0].split("+")[0] + "+asyncpg://" + database_url.split("://", 1)[1]
+        return (
+            sync_url,
+            async_url,
+            {},
+            {},
+            20,
+            40,
+        )
+
     return (database_url, database_url, {}, {}, 20, 40)
 
 
@@ -145,7 +157,7 @@ def _create_sync_engine(sync_database_url: str, sync_connect_args: dict, pool_si
 
 
 def _validate_database_connection(sync_engine, sync_database_url: str) -> None:
-    if not str(sync_database_url or "").startswith(("postgresql://", "postgres://")):
+    if not str(sync_database_url or "").startswith(("postgresql://", "postgres://", "opengauss://", "opengauss+")):
         return
     with sync_engine.connect() as connection:
         connection.execute(text("SELECT 1"))
